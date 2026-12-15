@@ -1,0 +1,1 @@
+This project scaffold contains original source code. Qt is a separate dependency under its own license. No DynDOLOD/TexGen source or assets are included. Any future third-party libraries must retain their licenses and notices.

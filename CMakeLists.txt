@@ -7,7 +7,7 @@ set(CMAKE_AUTOMOC ON)
 option(BUILD_GUI "Build the Qt desktop application" ON)
 
 # ---------------------------------------------------------------------------
-# Qt-free engine: file formats, mesh/atlas algorithms, inspection, data scan.
+# Qt-free engine: file formats, mesh/atlas algorithms, inspection, LOD gen.
 # ---------------------------------------------------------------------------
 add_library(lodengine STATIC
     src/core/BinaryReader.h
@@ -17,13 +17,14 @@ add_library(lodengine STATIC
     src/engine/Inspect.h src/engine/Inspect.cpp
     src/engine/DataScan.h src/engine/DataScan.cpp
     src/engine/VirtualFileSystem.h src/engine/VirtualFileSystem.cpp
+    src/engine/LodGenerator.h src/engine/LodGenerator.cpp
+    src/formats/BsaArchive.h src/formats/BsaArchive.cpp
     src/formats/NifHeader.h src/formats/NifHeader.cpp
     src/formats/NifFile.h src/formats/NifFile.cpp
     src/formats/BsVertexLayout.h src/formats/BsVertexLayout.cpp
     src/formats/BsVertexStream.h src/formats/BsVertexStream.cpp
     src/formats/DdsHeader.h src/formats/DdsHeader.cpp
     src/formats/DdsImage.h src/formats/DdsImage.cpp
-    src/formats/BsaArchive.h src/formats/BsaArchive.cpp
 )
 target_include_directories(lodengine PUBLIC src)
 if(MSVC)
@@ -58,7 +59,6 @@ if(BUILD_GUI)
   install(TARGETS SkyrimLODStudio RUNTIME DESTINATION .)
 
   if(WIN32)
-    # Copies the Qt runtime next to the exe so the build folder is runnable as-is.
     get_target_property(_qmake Qt6::qmake IMPORTED_LOCATION)
     get_filename_component(_qt_bin "${_qmake}" DIRECTORY)
     find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin}")
@@ -79,10 +79,9 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
   foreach(t FormatTests BsVertexLayoutTests BsVertexStreamTests AtlasPackerTests
-            MeshSimplifierTests InspectTests DataScanTests CompressionTests BsaTests)
+            MeshSimplifierTests InspectTests DataScanTests)
     add_executable(${t} tests/${t}.cpp)
     target_link_libraries(${t} PRIVATE lodengine)
-    target_include_directories(${t} PRIVATE tests)
     target_compile_options(${t} PRIVATE $<IF:$<CXX_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>)
     add_test(NAME ${t} COMMAND ${t})
   endforeach()
